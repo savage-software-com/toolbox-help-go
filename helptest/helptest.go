@@ -45,7 +45,7 @@ const (
 	// PageSize is how many questions a page of the list has.
 	PageSize = 20
 	// MaxImageBytes is the largest image a member may send.
-	MaxImageBytes = 5 << 20
+	MaxImageBytes = 10 << 20
 	// CodesPerHour is how many codes an address gets an hour.
 	CodesPerHour = 5
 	// CodeFor is how long a code works.
