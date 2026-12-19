@@ -1,0 +1,2081 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Toolbox Help API",
+    "version": "1.0.0",
+    "description": "Everything a team's own site needs to show its Help: the questions and answers, searching and filtering, and its customers asking, answering and marking, signed in with a code by mail. Help itself (help.savage-software.com) is for the team only; its customers see the Help on the team's site, through this API, with the clients toolbox-help-go, toolbox-help-js (with the web components help-search, help-list, help-question and help-ask) or toolbox-help-php.\n\nEvery request sends a key of the team as `Authorization: Bearer …`. A public key (`help_pk_`) works only from the team's own sites, in a browser; a secret key (`help_sk_`) works only from a server: from a browser it is refused (403 `secret_in_browser`). No key sees a private question: only its asker does, signed in with a code (POST /members/code, POST /members/session), sending the session in the header `Help-Member`, never in an address.\n\nTimes are RFC 3339. Messages are in the language of `lang` or `Accept-Language` (nl, en, it). Requests are limited per key (and per browser for a public key): 300 a minute, 30 of them changes; over that, 429 `too_many` with Retry-After. Changes that would break a client come in /api/v2.",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://help.savage-software.com/api/v1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "site",
+      "description": "The team's Help."
+    },
+    {
+      "name": "questions",
+      "description": "Questions and answers."
+    },
+    {
+      "name": "marks",
+      "description": "What a member does with a question."
+    },
+    {
+      "name": "members",
+      "description": "Signing in with a code by mail."
+    },
+    {
+      "name": "images",
+      "description": "Images in questions and answers."
+    }
+  ],
+  "security": [
+    {
+      "key": []
+    }
+  ],
+  "paths": {
+    "/site": {
+      "get": {
+        "operationId": "getSite",
+        "tags": [
+          "site"
+        ],
+        "summary": "The team's Help: its name, introduction, address on the team's site, categories and tags.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Help.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Site"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/questions": {
+      "get": {
+        "operationId": "listQuestions",
+        "tags": [
+          "questions"
+        ],
+        "summary": "A page of questions the visitor may see: the public ones, and with Help-Member the member's own private ones too.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": false,
+            "description": "The session of a member signed in with a code (POST /members/session). Without it the request is a visitor's.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "new (default), popular, unanswered or solved.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "popular",
+                "unanswered",
+                "solved"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words the title or text has.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "A category's slug.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "description": "A tag's slug.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "The page, from 1; 20 questions a page.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "mine",
+            "in": "query",
+            "required": false,
+            "description": "1 for only the member's own questions; needs Help-Member.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page. The first page of new without a search or filter has the pinned questions apart.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "post": {
+        "operationId": "askQuestion",
+        "tags": [
+          "questions"
+        ],
+        "summary": "The member asks a question. It is private: only the member and the team see it, until the team makes it public.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The question.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The question; the text is Markdown, with images as ![name](image:id) from POST /images.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewQuestion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/questions/{number}": {
+      "get": {
+        "operationId": "getQuestion",
+        "tags": [
+          "questions"
+        ],
+        "summary": "A question with its answers, the accepted one first; the text in Markdown and as safe HTML. A private question is the asker's only: 404 for anyone else, whichever key.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": false,
+            "description": "The session of a member signed in with a code (POST /members/session). Without it the request is a visitor's.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "answers",
+            "in": "query",
+            "required": false,
+            "description": "best (default) or newest; the accepted answer stays first.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "best",
+                "newest"
+              ]
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "description": "0 to not count this as a view, such as for a page a server renders again.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The question.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Question"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/questions/{number}/answers": {
+      "post": {
+        "operationId": "answerQuestion",
+        "tags": [
+          "questions"
+        ],
+        "summary": "The member answers a public question, or their own.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The answer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewAnswerResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The answer, in Markdown.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewAnswer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/questions/{number}/same": {
+      "post": {
+        "operationId": "toggleSameQuestion",
+        "tags": [
+          "marks"
+        ],
+        "summary": "«I have the same question»: on, or off again. Not on one's own question.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the mark is on now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Toggled"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/questions/{number}/follow": {
+      "post": {
+        "operationId": "toggleFollow",
+        "tags": [
+          "marks"
+        ],
+        "summary": "Follow the question, or no longer.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the member follows it now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Toggled"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/questions/{number}/accept": {
+      "post": {
+        "operationId": "acceptAnswer",
+        "tags": [
+          "marks"
+        ],
+        "summary": "The asker marks an answer as the answer, or takes the mark away.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the answer is the answer now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Toggled"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The answer.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accept"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/questions/{number}/report": {
+      "post": {
+        "operationId": "report",
+        "tags": [
+          "marks"
+        ],
+        "summary": "Report the question, or one of its answers, to the team.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reported."
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "What is wrong.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Report"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/questions/{number}/answers/{id}/helpful": {
+      "post": {
+        "operationId": "toggleHelpful",
+        "tags": [
+          "marks"
+        ],
+        "summary": "Mark an answer of someone else as helpful, or not.",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "description": "The question's number.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The answer's id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether the mark is on now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Toggled"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/members/code": {
+      "post": {
+        "operationId": "requestCode",
+        "tags": [
+          "members"
+        ],
+        "summary": "Mail a code of six digits to the address. The answer is the same whether the address is a member's or not.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "If the address is right, the code is on its way; it works a quarter of an hour.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The address.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/members/session": {
+      "post": {
+        "operationId": "createSession",
+        "tags": [
+          "members"
+        ],
+        "summary": "Sign in with the code: the session goes in the header Help-Member of later requests. Someone new is a member from now on and chooses a name (PUT /members/me).",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The address and the code of the mail.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endSession",
+        "tags": [
+          "members"
+        ],
+        "summary": "Sign out: the session ends.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/members/me": {
+      "get": {
+        "operationId": "getMe",
+        "tags": [
+          "members"
+        ],
+        "summary": "The member signed in.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateMe",
+        "tags": [
+          "members"
+        ],
+        "summary": "The name the member goes by.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "description": "The name.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberUpdate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/images": {
+      "post": {
+        "operationId": "uploadImage",
+        "tags": [
+          "images"
+        ],
+        "summary": "Send an image for a question or answer: PNG, JPEG, WebP or GIF, at most 5 MB, as the body itself. Put the Markdown it answers in the text. Until its text is sent, only the member sees it.",
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nl",
+                "en",
+                "it"
+              ]
+            }
+          },
+          {
+            "name": "Help-Member",
+            "in": "header",
+            "required": true,
+            "description": "The session of the member signed in with a code (POST /members/session).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "description": "The image's name, for its Markdown.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The image.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Image"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "500": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/gif": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/images/{id}": {
+      "get": {
+        "operationId": "getImage",
+        "tags": [
+          "images"
+        ],
+        "summary": "An image, at the signed address a question or POST /images gave: no key, as an <img> sends none. The address works a day (an hour or two for a private question's); ask the question again for a new one.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "t",
+            "in": "query",
+            "required": true,
+            "description": "The signature Help gave with the address.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image.",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such image, or the address ended or is not Help's."
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "help_pk_… from the team's sites, help_sk_… from a server."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "What went wrong, with a message in the language asked.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong: bad_key, secret_in_browser, origin, ended, sign_in, signed_out, bad_json, invalid, code, members_limit, not_found, forbidden, too_large, bad_image, too_many or server_error."
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence for a person, in the language asked."
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Per field what is wrong."
+          }
+        }
+      },
+      "Label": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "integer"
+          }
+        }
+      },
+      "Tag": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "slug",
+          "name"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "Site": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "intro",
+          "categories",
+          "tags"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            }
+          }
+        }
+      },
+      "QuestionSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "ref",
+          "title",
+          "excerpt",
+          "language",
+          "tags",
+          "author",
+          "by_team",
+          "public",
+          "pinned",
+          "solved",
+          "answers",
+          "same_question",
+          "views",
+          "mine",
+          "indexable",
+          "created_at",
+          "activity_at"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "ref": {
+            "type": "string",
+            "description": "The number and the title, for an address: 12-how-do-i-…"
+          },
+          "title": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The start of the text without Markdown."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "nl",
+              "en",
+              "it"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "author": {
+            "type": "string",
+            "description": "The name the asker goes by."
+          },
+          "by_team": {
+            "type": "boolean"
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "solved": {
+            "type": "boolean"
+          },
+          "answers": {
+            "type": "integer"
+          },
+          "same_question": {
+            "type": "integer"
+          },
+          "views": {
+            "type": "integer"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The member's own question."
+          },
+          "indexable": {
+            "type": "boolean",
+            "description": "Public with an answer: for search engines. Anything else is noindex."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activity_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The question on the team's own site, when the team gave its address."
+          }
+        }
+      },
+      "QuestionList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "questions",
+          "pinned",
+          "page",
+          "more"
+        ],
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionSummary"
+            }
+          },
+          "pinned": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionSummary"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImageRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        }
+      },
+      "Answer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "author",
+          "by_team",
+          "body",
+          "html",
+          "accepted",
+          "helpful",
+          "mine",
+          "helpful_by_me",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "by_team": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": "string",
+            "description": "Markdown."
+          },
+          "html": {
+            "type": "string",
+            "description": "Safe HTML Help wrote from the Markdown."
+          },
+          "accepted": {
+            "type": "boolean"
+          },
+          "helpful": {
+            "type": "integer"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "helpful_by_me": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Marks": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "same_question",
+          "follows"
+        ],
+        "properties": {
+          "same_question": {
+            "type": "boolean"
+          },
+          "follows": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Can": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answer",
+          "accept",
+          "mark"
+        ],
+        "properties": {
+          "answer": {
+            "type": "boolean"
+          },
+          "accept": {
+            "type": "boolean"
+          },
+          "mark": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Question": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "ref",
+          "title",
+          "excerpt",
+          "language",
+          "tags",
+          "author",
+          "by_team",
+          "public",
+          "pinned",
+          "solved",
+          "answers",
+          "same_question",
+          "views",
+          "mine",
+          "indexable",
+          "created_at",
+          "activity_at",
+          "body",
+          "html",
+          "images",
+          "replies",
+          "marks",
+          "can"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "ref": {
+            "type": "string",
+            "description": "The number and the title, for an address: 12-how-do-i-…"
+          },
+          "title": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string",
+            "description": "The start of the text without Markdown."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "nl",
+              "en",
+              "it"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/Label"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tag"
+            }
+          },
+          "author": {
+            "type": "string",
+            "description": "The name the asker goes by."
+          },
+          "by_team": {
+            "type": "boolean"
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "pinned": {
+            "type": "boolean"
+          },
+          "solved": {
+            "type": "boolean"
+          },
+          "answers": {
+            "type": "integer"
+          },
+          "same_question": {
+            "type": "integer"
+          },
+          "views": {
+            "type": "integer"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The member's own question."
+          },
+          "indexable": {
+            "type": "boolean",
+            "description": "Public with an answer: for search engines. Anything else is noindex."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "activity_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The question on the team's own site, when the team gave its address."
+          },
+          "body": {
+            "type": "string",
+            "description": "Markdown, with images as ![name](image:id)."
+          },
+          "html": {
+            "type": "string",
+            "description": "Safe HTML, with the images at signed addresses of the API."
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageRef"
+            }
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Answer"
+            }
+          },
+          "marks": {
+            "$ref": "#/components/schemas/Marks"
+          },
+          "can": {
+            "$ref": "#/components/schemas/Can"
+          }
+        }
+      },
+      "NewQuestion": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "body"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 200
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 20000
+          },
+          "category": {
+            "type": "string",
+            "description": "A category's slug."
+          },
+          "tags": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            },
+            "description": "Tags' slugs."
+          }
+        }
+      },
+      "NewAnswer": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        }
+      },
+      "NewAnswerResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Toggled": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Accept": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "answer"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string",
+            "description": "The answer's id."
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string",
+            "description": "The answer's id; empty for the question itself."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "CodeRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "Accepted": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "code"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          }
+        }
+      },
+      "Session": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "expires_at",
+          "new",
+          "member"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "description": "For the header Help-Member; keep it like a password."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "new": {
+            "type": "boolean",
+            "description": "A member since this sign-in: let them choose a name."
+          },
+          "member": {
+            "$ref": "#/components/schemas/Member"
+          }
+        }
+      },
+      "Member": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "email"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "MemberUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        }
+      },
+      "Image": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "url",
+          "markdown"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "![name](image:id), for the text."
+          }
+        }
+      }
+    }
+  }
+}
