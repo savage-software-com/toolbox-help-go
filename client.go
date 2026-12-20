@@ -54,9 +54,10 @@ func WithHTTPClient(h *http.Client) Option {
 	return func(c *Client) { c.http = h }
 }
 
-// WithDefaultLanguage is the language of messages when a request does not
-// ask for one (WithLanguage): nl, en or it. Otherwise Help answers in
-// Dutch.
+// WithDefaultLanguage is the language of a request that does not ask for one
+// (WithLanguage), such as da: questions and the names of categories and tags
+// come in it when the team has it (chosen at Account), otherwise in the
+// team's main language; Help's messages in nl, en or it, otherwise in Dutch.
 func WithDefaultLanguage(lang string) Option {
 	return func(c *Client) { c.language = lang }
 }
@@ -95,8 +96,8 @@ type (
 	sessionKey  struct{}
 )
 
-// WithLanguage asks for messages in lang (nl, en or it) for the requests
-// made with ctx. A question asked with it is in that language.
+// WithLanguage asks for lang, such as da, for the requests made with ctx
+// (see WithDefaultLanguage). A question asked with it is in that language.
 func WithLanguage(ctx context.Context, lang string) context.Context {
 	return context.WithValue(ctx, languageKey{}, lang)
 }

@@ -343,6 +343,13 @@ func TestMembers(t *testing.T) {
 	if _, err = c.Me(ctx); !errors.Is(err, help.ErrNoSession) {
 		t.Fatalf("no session: %v", err)
 	}
+
+	// A team with Danish customers asks in Danish (HLP-105); the contract
+	// holds for it.
+	loose = client(t, srv, help.WithHTTPClient(checkedAnswers(t, srv.BaseURL())))
+	if _, err := loose.Questions(help.WithLanguage(ctx, "da"), help.ListQuery{}); err != nil {
+		t.Fatalf("in Danish: %v", err)
+	}
 }
 
 // The codes: five an hour, each for a quarter of an hour, the last only;

@@ -367,9 +367,12 @@ func (s *Server) signedIn(next func(http.ResponseWriter, *http.Request, visit)) 
 }
 
 // language is the language a request asks for: lang, then
-// Accept-Language, otherwise Dutch.
+// Accept-Language, otherwise Dutch. Any language a team can choose, such as
+// da, is one; the messages are in Dutch when it is not en or it.
 func language(r *http.Request) string {
-	known := func(l string) bool { return l == "nl" || l == "en" || l == "it" }
+	known := func(l string) bool {
+		return len(l) >= 2 && len(l) <= 3 && strings.Trim(l, "abcdefghijklmnopqrstuvwxyz") == ""
+	}
 
 	if l := r.URL.Query().Get("lang"); known(l) {
 		return l

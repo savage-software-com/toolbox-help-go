@@ -54,7 +54,7 @@ type QuestionSummary struct {
 	Ref     string `json:"ref"`
 	Title   string `json:"title"`
 	Excerpt string `json:"excerpt"`
-	// Language is the language it was asked in: nl, en or it.
+	// Language is the language it was asked in: one of the team's, such as da.
 	Language string `json:"language"`
 	// Category is nil for a question without one.
 	Category *Label `json:"category,omitempty"`

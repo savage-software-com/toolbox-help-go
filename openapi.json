@@ -54,14 +54,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           }
         ],
@@ -103,14 +99,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -227,14 +219,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -312,14 +300,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -409,14 +393,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -497,14 +477,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -568,14 +544,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -639,14 +611,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -727,14 +695,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -817,14 +781,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -878,14 +838,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           }
         ],
@@ -944,14 +900,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           }
         ],
@@ -1008,14 +960,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -1059,14 +1007,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -1115,14 +1059,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -1190,14 +1130,10 @@
             "name": "lang",
             "in": "query",
             "required": false,
-            "description": "nl, en or it; otherwise Accept-Language, otherwise nl.",
+            "description": "A language of the team, such as da: its main language or another it chose at Account. Otherwise Accept-Language, otherwise the team's main language; Help's own messages are in nl, en or it, otherwise Dutch.",
             "schema": {
               "type": "string",
-              "enum": [
-                "nl",
-                "en",
-                "it"
-              ]
+              "pattern": "^[a-z]{2,3}$"
             }
           },
           {
@@ -1524,11 +1460,8 @@
           },
           "language": {
             "type": "string",
-            "enum": [
-              "nl",
-              "en",
-              "it"
-            ]
+            "pattern": "^[a-z]{2,3}$",
+            "description": "The language it is written in: one of the team's."
           },
           "category": {
             "$ref": "#/components/schemas/Label"
@@ -1783,11 +1716,8 @@
           },
           "language": {
             "type": "string",
-            "enum": [
-              "nl",
-              "en",
-              "it"
-            ]
+            "pattern": "^[a-z]{2,3}$",
+            "description": "The language it is written in: one of the team's."
           },
           "category": {
             "$ref": "#/components/schemas/Label"
