@@ -1614,6 +1614,14 @@
           },
           "more": {
             "type": "boolean"
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many questions the list has on all its pages, pinned ones included."
+          },
+          "page_size": {
+            "type": "integer",
+            "description": "How many questions a page has."
           }
         }
       },

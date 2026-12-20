@@ -88,6 +88,10 @@ type QuestionList struct {
 	Pinned    []QuestionSummary `json:"pinned"`
 	Page      int               `json:"page"`
 	More      bool              `json:"more"`
+	// Total is how many questions the list has on all its pages, and
+	// PageSize how many a page has; 0 from a Help before them.
+	Total    int `json:"total,omitempty"`
+	PageSize int `json:"page_size,omitempty"`
 }
 
 // ListQuery asks for a page of questions; the zero value is the first
