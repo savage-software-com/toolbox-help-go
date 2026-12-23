@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -23,6 +24,10 @@ const Version = "0.1.0"
 
 // MemberHeader carries the session of a member signed in with a code.
 const MemberHeader = "Help-Member"
+
+// VisitorHeader carries the internet address of the visitor a site's server
+// asks for.
+const VisitorHeader = "Help-Visitor"
 
 // The beginnings of a team's keys.
 const (
@@ -94,6 +99,7 @@ func (c *Client) Secret() bool { return strings.HasPrefix(c.key, secretPrefix) }
 type (
 	languageKey struct{}
 	sessionKey  struct{}
+	visitorKey  struct{}
 )
 
 // WithLanguage asks for lang, such as da, for the requests made with ctx
@@ -106,6 +112,25 @@ func WithLanguage(ctx context.Context, lang string) context.Context {
 // session (Session.Session), sent in MemberHeader.
 func WithSession(ctx context.Context, session string) context.Context {
 	return context.WithValue(ctx, sessionKey{}, session)
+}
+
+// WithVisitor says for whom a server with a secret key makes the requests
+// of ctx: the visitor's internet address, sent in VisitorHeader. Help then
+// limits each visitor on their own, so that one of them cannot use up the
+// limit of the whole site. Give the address of the connection, or the one
+// the site's own proxy saw, never a header a visitor can write. Something
+// that is no address is left out, as is a port.
+func WithVisitor(ctx context.Context, address string) context.Context {
+	if at, err := netip.ParseAddrPort(address); err == nil {
+		address = at.Addr().String()
+	}
+
+	addr, err := netip.ParseAddr(address)
+	if err != nil {
+		return ctx
+	}
+
+	return context.WithValue(ctx, visitorKey{}, addr.Unmap().WithZone("").String())
 }
 
 // sessionOf is the member's session of ctx, or "".
@@ -221,6 +246,10 @@ func (c *Client) headers(ctx context.Context, r *http.Request, req call, session
 
 	if req.member != noMember && session != "" {
 		r.Header.Set(MemberHeader, session)
+	}
+
+	if visitor, _ := ctx.Value(visitorKey{}).(string); visitor != "" && c.Secret() {
+		r.Header.Set(VisitorHeader, visitor)
 	}
 }
 

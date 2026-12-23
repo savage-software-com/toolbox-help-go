@@ -672,3 +672,40 @@ func TestErrorsThatAreNotJSON(t *testing.T) {
 		t.Fatalf("not JSON: %#v", err)
 	}
 }
+
+// The visitor goes with a secret key only, as an address and nothing else.
+func TestVisitor(t *testing.T) {
+	var got []string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Header.Values(help.VisitorHeader)
+
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, "{}")
+	}))
+	t.Cleanup(srv.Close)
+
+	for _, c := range []struct{ key, address, want string }{
+		{"help_sk_test", "203.0.113.7", "203.0.113.7"},
+		{"help_sk_test", "203.0.113.7:51234", "203.0.113.7"},
+		{"help_sk_test", "::ffff:203.0.113.7", "203.0.113.7"},
+		{"help_sk_test", "[2001:db8::1]:443", "2001:db8::1"},
+		{"help_sk_test", "unknown", ""},
+		{"help_sk_test", "203.0.113.7, 10.0.0.1", ""},
+		{"help_sk_test", "", ""},
+		{"help_pk_test", "203.0.113.7", ""},
+	} {
+		client, err := help.New(c.key, help.WithBaseURL(srv.URL))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if _, err := client.Site(help.WithVisitor(t.Context(), c.address)); err != nil {
+			t.Fatal(err)
+		}
+
+		if strings.Join(got, "|") != c.want {
+			t.Errorf("%.7s, %q: %q, want %q", c.key, c.address, got, c.want)
+		}
+	}
+}
