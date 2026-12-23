@@ -20,7 +20,7 @@ import (
 const DefaultBaseURL = "https://help.savage-software.com/api/v1"
 
 // Version is the version of this client, sent in its User-Agent.
-const Version = "0.1.0"
+const Version = "0.3.0"
 
 // MemberHeader carries the session of a member signed in with a code.
 const MemberHeader = "Help-Member"
