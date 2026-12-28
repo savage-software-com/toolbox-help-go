@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -89,6 +90,69 @@ func TestNewRefusesWhatIsNoKey(t *testing.T) {
 
 	if c, err := help.New(helptest.PublicKey); err != nil || c.Secret() {
 		t.Errorf("a public key: %v", err)
+	}
+}
+
+// A question names its public translations, with their own number and
+// address, and a list shows one of them, in the language asked. A private
+// one is nowhere, also not for the member who asked it.
+func TestTranslations(t *testing.T) {
+	srv := server(t)
+	c := client(t, srv)
+	_, giulia := signIn(t, srv, c, "giulia@agriturismosanna.test")
+
+	ask := func(lang, title string) int {
+		t.Helper()
+
+		q, err := c.Ask(help.WithLanguage(giulia, lang), help.NewQuestion{Title: title, Body: "The same, translated."})
+		if err != nil || len(q.Translations) != 0 {
+			t.Fatalf("ask: %+v, %v", q, err)
+		}
+
+		return q.Number
+	}
+
+	english := ask("en", "How do I link an instalment to a purchase?")
+	italian := ask("it", "Come collego un acconto a un acquisto?")
+
+	if !srv.Translate(2, english, italian) || srv.Translate(2, 999) {
+		t.Fatal("Translate")
+	}
+
+	srv.Publish(english)
+
+	for name, ctx := range map[string]context.Context{"a visitor": t.Context(), "the member": giulia} {
+		q, err := c.Question(ctx, 2, nil)
+		if err != nil || len(q.Translations) != 1 || q.Translations[0].Number != english ||
+			q.Translations[0].Language != "en" || q.Translations[0].Indexable || q.Translations[0].ActivityAt.IsZero() ||
+			!strings.HasSuffix(q.Translations[0].Ref, "-how-do-i-link-an-instalment-to-a-purchase") {
+			t.Errorf("%s: %+v, %v", name, q.Translations, err)
+		}
+	}
+
+	srv.TeamAnswer(english, "Open the bank line and choose Link.")
+
+	for lang, want := range map[string]int{"nl": 2, "en": english, "it": 2} {
+		list, err := c.Questions(help.WithLanguage(t.Context(), lang), help.ListQuery{})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var shown []int
+
+		for _, q := range list.Questions {
+			if q.Number == 2 || q.Number == english || q.Number == italian {
+				shown = append(shown, q.Number)
+
+				if len(q.Translations) != 1 || !q.Translations[0].Indexable {
+					t.Errorf("%s: %d has %+v", lang, q.Number, q.Translations)
+				}
+			}
+		}
+
+		if !slices.Equal(shown, []int{want}) {
+			t.Errorf("%s: the list shows %v, want %d", lang, shown, want)
+		}
 	}
 }
 

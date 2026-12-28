@@ -116,11 +116,23 @@ func TestTheTypesFollowTheContract(t *testing.T) {
 	c := loadContract(t)
 
 	types := map[string]any{
-		"Problem": help.Error{}, "Label": help.Label{}, "Tag": help.Tag{}, "Site": help.Site{},
-		"QuestionSummary": help.QuestionSummary{}, "QuestionList": help.QuestionList{}, "ImageRef": help.ImageRef{},
-		"Answer": help.Answer{}, "Marks": help.Marks{}, "Can": help.Can{}, "Question": help.Question{},
-		"NewQuestion": help.NewQuestion{}, "NewAnswerResult": help.AnswerResult{}, "Session": help.Session{},
-		"Member": help.Member{}, "Image": help.Image{},
+		"Problem":         help.Error{},
+		"Label":           help.Label{},
+		"Tag":             help.Tag{},
+		"Site":            help.Site{},
+		"QuestionSummary": help.QuestionSummary{},
+		"Translation":     help.Translation{},
+		"QuestionList":    help.QuestionList{},
+		"ImageRef":        help.ImageRef{},
+		"Answer":          help.Answer{},
+		"Marks":           help.Marks{},
+		"Can":             help.Can{},
+		"Question":        help.Question{},
+		"NewQuestion":     help.NewQuestion{},
+		"NewAnswerResult": help.AnswerResult{},
+		"Session":         help.Session{},
+		"Member":          help.Member{},
+		"Image":           help.Image{},
 	}
 
 	// Bodies of one or two fields, which the client builds or reads in

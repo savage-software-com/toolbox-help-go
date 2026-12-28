@@ -91,6 +91,7 @@ type question struct {
 	number          int
 	title, body     string
 	language        string
+	group           int // the questions that say the same (Translate); 0 for none
 	category        string
 	tags            []string
 	author, name    string // the asker's key, and the name they go by
@@ -215,6 +216,25 @@ func (s *Server) Publish(number int) bool {
 	}
 
 	return q != nil
+}
+
+// Translate joins the questions numbers as the same question in other
+// languages, as the team does in Help; false when one is not there.
+func (s *Server) Translate(numbers ...int) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	for _, number := range numbers {
+		if s.question(number) == nil {
+			return false
+		}
+	}
+
+	for _, number := range numbers {
+		s.question(number).group = numbers[0]
+	}
+
+	return true
 }
 
 // TeamAnswer answers the question number as the team does in Help, and is

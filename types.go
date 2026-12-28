@@ -79,6 +79,23 @@ type QuestionSummary struct {
 	// URL is the question on the team's own site, when the team gave its
 	// address.
 	URL string `json:"url,omitempty"`
+	// Translations are the same question in the team's other languages, by
+	// language: only public ones, whoever asks. Empty for a question
+	// without them, and from a Help before them.
+	Translations []Translation `json:"translations"`
+}
+
+// Translation is a public question in another language: what a site needs
+// to link to it.
+type Translation struct {
+	Language string `json:"language"`
+	Number   int    `json:"number"`
+	// Ref is the number and the title, for an address: 12-how-do-i-….
+	Ref string `json:"ref"`
+	// Indexable is with an answer: for search engines. Anything else is
+	// noindex.
+	Indexable  bool      `json:"indexable"`
+	ActivityAt time.Time `json:"activity_at"`
 }
 
 // QuestionList is a page of questions. The first page of SortNew without

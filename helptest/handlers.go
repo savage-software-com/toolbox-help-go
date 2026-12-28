@@ -50,7 +50,16 @@ func (s *Server) summary(v visit, q *question) help.QuestionSummary {
 		Tags: []help.Tag{}, Author: q.name, ByTeam: q.author == teamKey, Public: q.public, Pinned: q.pinned,
 		Solved: q.accepted != "", Answers: len(q.answers), SameQuestion: len(q.same), Views: q.views,
 		Mine: v.key() != "" && q.author == v.key(), Indexable: q.public && len(q.answers) > 0,
-		CreatedAt: q.created.UTC(), ActivityAt: q.active.UTC(),
+		CreatedAt: q.created.UTC(), ActivityAt: q.active.UTC(), Translations: []help.Translation{},
+	}
+
+	for _, t := range s.translations(q) {
+		if t.public {
+			out.Translations = append(out.Translations, help.Translation{
+				Language: t.language, Number: t.number, Ref: ref(t.number, t.title), Indexable: len(t.answers) > 0,
+				ActivityAt: t.active.UTC(),
+			})
+		}
 	}
 
 	if s.Site.URL != "" {
@@ -72,6 +81,40 @@ func (s *Server) summary(v visit, q *question) help.QuestionSummary {
 	}
 
 	return out
+}
+
+// translations are the other questions of q's group, by language.
+func (s *Server) translations(q *question) []*question {
+	var list []*question
+
+	for _, t := range s.questions {
+		if q.group != 0 && t.group == q.group && t != q {
+			list = append(list, t)
+		}
+	}
+
+	slices.SortStableFunc(list, func(a, b *question) int { return strings.Compare(a.language, b.language) })
+
+	return list
+}
+
+// listed reports whether q is the question of its group a list shows v, as
+// Help does: the one in v's language, else the Dutch one, else the first.
+func (s *Server) listed(q *question, v visit) bool {
+	rank := func(q *question) int {
+		switch q.language {
+		case v.l:
+			return 0
+		case "nl":
+			return 1
+		default:
+			return 2
+		}
+	}
+
+	return !slices.ContainsFunc(s.translations(q), func(t *question) bool {
+		return v.sees(t) && cmp.Or(rank(t)-rank(q), t.number-q.number) < 0
+	})
 }
 
 // sorts are how the list orders the questions, by the name of the API.
@@ -148,7 +191,7 @@ func (s *Server) list(w http.ResponseWriter, r *http.Request, v visit) {
 	var found []*question
 
 	for _, q := range s.questions {
-		if lq.matches(q, v) {
+		if lq.matches(q, v) && s.listed(q, v) {
 			found = append(found, q)
 		}
 	}
@@ -161,10 +204,8 @@ func (s *Server) list(w http.ResponseWriter, r *http.Request, v visit) {
 	found = found[:min(len(found), PageSize)]
 
 	// The pinned questions apart, and not twice.
-	for _, q := range s.questions {
-		if lq.plain() && q.pinned && v.sees(q) && len(out.Pinned) < 5 {
-			out.Pinned = append(out.Pinned, s.summary(v, q))
-		}
+	if lq.plain() {
+		out.Pinned = s.pinned(v)
 	}
 
 	for _, q := range found {
@@ -174,6 +215,19 @@ func (s *Server) list(w http.ResponseWriter, r *http.Request, v visit) {
 	}
 
 	writeJSON(w, http.StatusOK, out)
+}
+
+// pinned are the pinned questions v sees, at most five.
+func (s *Server) pinned(v visit) []help.QuestionSummary {
+	list := []help.QuestionSummary{}
+
+	for _, q := range s.questions {
+		if q.pinned && v.sees(q) && s.listed(q, v) && len(list) < 5 {
+			list = append(list, s.summary(v, q))
+		}
+	}
+
+	return list
 }
 
 // visible is the question of the address when v may see it; nil when it

@@ -1420,6 +1420,39 @@
           }
         }
       },
+      "Translation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "language",
+          "number",
+          "ref",
+          "indexable",
+          "activity_at"
+        ],
+        "properties": {
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}$",
+            "description": "The language it is written in: one of the team's."
+          },
+          "number": {
+            "type": "integer"
+          },
+          "ref": {
+            "type": "string",
+            "description": "The number and the title, for an address: 12-how-do-i-…"
+          },
+          "indexable": {
+            "type": "boolean",
+            "description": "It has an answer: for search engines. Anything else is noindex."
+          },
+          "activity_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "QuestionSummary": {
         "type": "object",
         "additionalProperties": false,
@@ -1441,7 +1474,8 @@
           "mine",
           "indexable",
           "created_at",
-          "activity_at"
+          "activity_at",
+          "translations"
         ],
         "properties": {
           "number": {
@@ -1513,6 +1547,13 @@
             "type": "string",
             "format": "date-time"
           },
+          "translations": {
+            "type": "array",
+            "description": "The same question in the team's other languages, by language: only public ones, whoever asks. Empty for a question without them.",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
+          },
           "url": {
             "type": "string",
             "format": "uri",
@@ -1569,7 +1610,8 @@
         ],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "description": "The id the text names. In a translation the address is that of its own version of the image, else the English one, else this one."
           },
           "url": {
             "type": "string",
@@ -1692,6 +1734,7 @@
           "indexable",
           "created_at",
           "activity_at",
+          "translations",
           "body",
           "html",
           "images",
@@ -1768,6 +1811,13 @@
           "activity_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "translations": {
+            "type": "array",
+            "description": "The same question in the team's other languages, by language: only public ones, whoever asks. Empty for a question without them.",
+            "items": {
+              "$ref": "#/components/schemas/Translation"
+            }
           },
           "url": {
             "type": "string",

@@ -56,6 +56,11 @@ questions apart, in `list.Pinned`. `Ref` is the number and the title, for
 the question's address on the team's site (`12-how-do-i-…`); `URL` is that
 address when the team gave Help the address of its Help.
 
+A team that writes in more languages has a question of its own in each.
+`Translations` are the others, each with its `Language`, `Number` and `Ref`:
+for the languages of a page, its `hreflang` links and a sitemap. Only public
+ones are there; a list shows one question of each group.
+
 ## Members
 
 A customer signs in with a code of six digits that Help mails; it works a
@@ -164,6 +169,7 @@ asked, _ := client.Ask(help.WithSession(ctx, session.Session), help.NewQuestion{
 
 srv.TeamAnswer(asked.Number, "Choose «Export» under Customers.") // the team answers in Help
 srv.Publish(asked.Number)                                       // and makes it public
+srv.Translate(2, asked.Number)                                  // the same question in two languages
 srv.Change(func(s *helptest.Server) { s.Ended = true })         // the team's access ended
 ```
 
