@@ -17,7 +17,7 @@ import (
 )
 
 // DefaultBaseURL is where the API of Help lives.
-const DefaultBaseURL = "https://help.savage-software.com/api/v1"
+const DefaultBaseURL = "https://help.qumina.com/api/v1"
 
 // Version is the version of this client, sent in its User-Agent.
 const Version = "0.4.0"
